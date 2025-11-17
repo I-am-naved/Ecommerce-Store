@@ -1,0 +1,77 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white text-center">
+                    <h2 class="mb-0">Order Confirmed!</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h4 class="alert-heading">Thank you for your purchase, @Model.CustomerName!</h4>
+                        <p>Your order has been successfully placed. A confirmation email has been sent to <strong>@Model.Email</strong>.</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Order Details</h5>
+                        <p><strong>Order Number:</strong> #@Model.Id</p>
+                        <p><strong>Order Date:</strong> @Model.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</p>
+                        <p><strong>Shipping Address:</strong> @Model.Address</p>
+                        <p><strong>Phone:</strong> @Model.Phone</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Payment Information</h5>
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> <strong>Payment Confirmed</strong>
+                        </div>
+                        <p><strong>Payment Method:</strong> @Model.PaymentMethod</p>
+                        @if (!string.IsNullOrWhiteSpace(Model.CardHolderName))
+                        {
+                            <p><strong>Card Holder:</strong> @Model.CardHolderName</p>
+                            <p><strong>Card Number:</strong> **** **** **** @Model.CardLastFour</p>
+                        }
+                    </div>
+
+                    <h5>Order Items</h5>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Product.Name</td>
+                                    <td>@item.Quantity</td>
+                                    <td>$@item.Price.ToString("F2")</td>
+                                    <td>$@item.Subtotal.ToString("F2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">Total:</th>
+                                <th>$@Model.TotalAmount.ToString("F2")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="text-center mt-4">
+                        <a asp-controller="Shopping" asp-action="Index" class="btn btn-primary">Continue Shopping</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

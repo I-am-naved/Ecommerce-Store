@@ -1,0 +1,72 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+	var session = HttpContextAccessor.HttpContext?.Session;
+	var cookieConsent = session?.GetString("CookieConsent");
+	var showBanner = string.IsNullOrEmpty(cookieConsent);
+}
+@if (showBanner)
+{
+	<div class="cookie-consent-banner position-fixed bottom-0 start-0 end-0 p-3" style="z-index:1080;">
+		<div class="card border-0 shadow-sm">
+			<div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+				<div class="me-md-3">
+					<div class="fw-semibold mb-1">We use cookies</div>
+					<div class="text-muted small mb-0">
+						We use essential cookies to make this site work. With your consent, we may also use cookies to improve your experience. See our
+						<a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>.
+					</div>
+				</div>
+				<div class="mt-3 mt-md-0 d-flex gap-2">
+					<form asp-controller="Consent" asp-action="Accept" method="post" class="d-inline" id="cookieAcceptForm">
+						@Html.AntiForgeryToken()
+						<button type="submit" class="btn btn-primary btn-sm">Accept</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<script>
+		// Hide banner immediately after accepting (without page reload)
+		document.getElementById('cookieAcceptForm')?.addEventListener('submit', function(e) {
+			e.preventDefault();
+			var form = this;
+			var formData = new FormData(form);
+			var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+			
+			fetch(form.action, {
+				method: 'POST',
+				body: formData,
+				headers: {
+					'RequestVerificationToken': token || ''
+				}
+			})
+			.then(response => {
+				if (response.ok) {
+					return response.json();
+				}
+				throw new Error('Network response was not ok');
+			})
+			.then(data => {
+				if (data.accepted) {
+					// Hide the banner immediately
+					var banner = document.querySelector('.cookie-consent-banner');
+					if (banner) {
+						banner.style.transition = 'opacity 0.3s ease';
+						banner.style.opacity = '0';
+						setTimeout(function() {
+							banner.style.display = 'none';
+						}, 300);
+					}
+				}
+			})
+			.catch(error => {
+				console.error('Error:', error);
+				// Fallback: submit form normally
+				form.submit();
+			});
+		});
+	</script>
+}
+
+

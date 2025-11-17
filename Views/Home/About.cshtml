@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "About";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold mb-3">About This Project</h1>
+                <p class="lead text-muted">E-Commerce Store Application</p>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-5">
+                    <h2 class="h3 fw-bold mb-4">📝 Project Information</h2>
+                    <p class="mb-4">
+                        This is a fully functional e-commerce store application built with ASP.NET Core MVC. 
+                        It includes product management, shopping cart, user authentication, order processing, 
+                        and email notifications.
+                    </p>
+
+                    <h3 class="h4 fw-bold mb-3">🚀 Features</h3>
+                    <ul class="list-unstyled mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Product catalog with categories</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Shopping cart functionality</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>User registration and authentication</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Order management system</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Admin product management</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Email notifications</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Secure payment processing</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); color: white;">
+                <div class="card-body p-5 text-center">
+                    <h2 class="h3 fw-bold mb-4">👨‍💻 Author & Developer</h2>
+                    <div class="mb-4">
+                        <h3 class="display-5 fw-bold mb-3">MD NAVEDUL ISLAM</h3>
+                        <p class="lead mb-0">Full Stack Developer</p>
+                    </div>
+                    <div class="alert alert-light" role="alert">
+                        <strong>⚠️ Copyright Notice:</strong><br>
+                        This application and its source code are the property of <strong>MD NAVEDUL ISLAM</strong>.<br>
+                        Unauthorized use, copying, or distribution is strictly prohibited.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5">
+                    <h2 class="h3 fw-bold mb-4">🔒 License & Usage</h2>
+                    <p class="mb-3">
+                        <strong>Copyright © 2025 MD NAVEDUL ISLAM. All Rights Reserved.</strong>
+                    </p>
+                    <p class="mb-3">
+                        This software is protected by copyright laws and international copyright treaties. 
+                        Unauthorized reproduction or distribution of this software, or any portion of it, 
+                        may result in severe civil and criminal penalties, and will be prosecuted to the 
+                        maximum extent possible under the law.
+                    </p>
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> This template and code are proprietary. Any unauthorized 
+                        use, modification, or distribution without explicit permission from the author 
+                        <strong>MD NAVEDUL ISLAM</strong> is strictly prohibited.
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-house me-2"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    }
+</style>
+

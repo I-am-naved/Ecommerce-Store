@@ -1,0 +1,414 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Shop";
+    var userId = Context.Session.GetInt32("UserId");
+    var userName = Context.Session.GetString("UserName");
+}
+
+<div class="shop-hero-wrapper position-relative overflow-hidden">
+    <div class="shop-hero-bg position-absolute top-0 start-0 w-100 h-100"></div>
+    <div class="container position-relative py-5">
+        <div class="row justify-content-center text-center py-4">
+            <div class="col-lg-8">
+                <div class="badge bg-light text-dark mb-3">Shop</div>
+                <h1 class="display-4 fw-bold text-white mb-3">Discover Our Products</h1>
+                <p class="lead text-white-50 mb-0">Handpicked selection, quality guaranteed, fast delivery.</p>
+                @if (userId == null)
+                {
+                    <div class="mt-4">
+                        <a asp-controller="Auth" asp-action="Register" class="btn btn-light btn-lg me-2">
+                            <i class="bi bi-person-plus me-2"></i>Create Account
+                        </a>
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-4">
+                        <p class="text-white mb-0">Welcome back, <strong>@userName</strong>! <a asp-controller="Auth" asp-action="Profile" class="text-white text-decoration-underline">View your orders</a></p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container position-relative">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @{
+        var fromAdmin = Context.Session.GetString("FromAdmin") == "true";
+    }
+    @if (fromAdmin)
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <a class="btn btn-outline-secondary btn-sm" asp-controller="Product" asp-action="Index" id="backToAdminBtn">
+                <i class="bi bi-arrow-left me-1"></i> Back to Admin
+            </a>
+        </div>
+    }
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <div class="text-muted"><i class="bi bi-grid-3x3-gap me-1"></i> Browse our catalogue</div>
+            <form method="get" class="d-flex gap-2">
+                <input type="text" class="form-control" name="q" placeholder="🔍 Search by product name..." value="@ViewContext.HttpContext.Request.Query["q"]" style="max-width: 280px;">
+                <select class="form-select" name="categoory" style="max-width: 200px;">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in Model.Select(m => m.Categoory).Distinct().OrderBy(x => x))
+                    {
+                        <option value="@cat" selected="@(ViewContext.HttpContext.Request.Query["categoory"] == cat)">@cat</option>
+                    }
+                </select>
+                <button class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
+            </form>
+        </div>
+    </div>
+
+    @{
+        var searchQuery = ViewContext.HttpContext.Request.Query["q"].ToString();
+        var hasSearch = !string.IsNullOrWhiteSpace(searchQuery);
+    }
+    
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center py-5">
+            @if (hasSearch)
+            {
+                <h4 class="mb-3">No products found</h4>
+                <p class="mb-4">We couldn't find any products matching "<strong>@searchQuery</strong>".</p>
+                <a asp-controller="Shopping" asp-action="Index" class="btn btn-primary">
+                    <i class="bi bi-arrow-left me-2"></i>View All Products
+                </a>
+            }
+            else
+            {
+                <h4>No products available</h4>
+                <p>Check back soon for new products!</p>
+            }
+        </div>
+    }
+    else
+    {
+        @if (hasSearch)
+        {
+            <div class="alert alert-success mb-4">
+                <i class="bi bi-search me-2"></i>Found <strong>@Model.Count</strong> product(s) matching "<strong>@searchQuery</strong>"
+                <a asp-controller="Shopping" asp-action="Index" class="btn btn-sm btn-outline-primary ms-2">
+                    Clear Search
+                </a>
+            </div>
+        }
+        <div class="row g-4">
+            @foreach (var product in Model)
+            {
+                <div class="col-md-4 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm product-card border-0">
+                        <div class="product-image-wrapper position-relative overflow-hidden">
+                            <img src="/products/@product.ImageFileName" class="card-img-top product-image" alt="@product.Name">
+                            <div class="product-badge position-absolute top-0 end-0 m-2">
+                                <span class="badge bg-primary">@product.Categoory</span>
+                            </div>
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="mb-2">
+                                <h5 class="card-title fw-bold mb-2">@product.Name</h5>
+                                <p class="text-muted mb-2 small">
+                                    <i class="bi bi-tag me-1"></i>@product.Brand
+                                </p>
+                            </div>
+                            
+                            <div class="product-description mb-3 flex-grow-1">
+                                <p class="card-text text-muted small mb-2" style="line-height: 1.6;">
+                                    <span class="description-short" id="desc-short-@product.Id">
+                                        @if (product.Description != null && product.Description.Length > 100)
+                                        {
+                                            @product.Description.Substring(0, 100)<text>...</text>
+                                        }
+                                        else
+                                        {
+                                            @(product.Description ?? "No description available")
+                                        }
+                                    </span>
+                                    @if (product.Description != null && product.Description.Length > 100)
+                                    {
+                                        <span class="description-full d-none" id="desc-full-@product.Id" style="display: none;">@product.Description</span>
+                                        <button type="button" class="show-more-link btn-link text-primary text-decoration-none small p-0 border-0 bg-transparent" data-product-id="@product.Id" style="font-size: 0.875rem; cursor: pointer;">
+                                            <i class="bi bi-chevron-down"></i> <span class="show-more-text">Show more</span>
+                                        </button>
+                                    }
+                                </p>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <span class="text-muted small d-block">Price</span>
+                                        <h4 class="text-primary mb-0 fw-bold">$@product.Price.ToString("F2")</h4>
+                                    </div>
+                                </div>
+                                <form asp-controller="Shopping" asp-action="AddToCart" method="post" class="add-to-cart-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <div class="d-flex gap-2">
+                                        <input type="number" name="quantity" value="1" min="1" class="form-control" style="max-width: 80px;" required>
+                                        <button type="submit" class="btn btn-primary flex-grow-1">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .shop-hero-wrapper {
+        margin: 0 -15px 0 -15px;
+        min-height: 280px;
+    }
+    .shop-hero-bg {
+        background-image:
+            radial-gradient(1200px 400px at -10% -20%, rgba(255,255,255,0.12) 10%, rgba(255,255,255,0) 60%),
+            radial-gradient(1200px 400px at 120% 120%, rgba(255,255,255,0.12) 10%, rgba(255,255,255,0) 60%),
+            linear-gradient(135deg, #0ea5e9 0%, #2563eb 40%, #7c3aed 100%);
+        filter: saturate(1.1);
+    }
+
+    .product-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid rgba(0,0,0,0.08);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        position: relative;
+    }
+    
+    .product-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0ea5e9 0%, #2563eb 50%, #7c3aed 100%);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+    
+    .product-card:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .product-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+        border-color: rgba(14, 165, 233, 0.3);
+    }
+    
+    .product-image-wrapper {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        height: 300px;
+        border-radius: 16px 16px 0 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .product-card:hover .product-image {
+        transform: scale(1.15);
+    }
+    
+    .product-badge {
+        z-index: 2;
+        backdrop-filter: blur(10px);
+        background: rgba(14, 165, 233, 0.9) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 20px;
+    }
+    
+    .card-title {
+        color: #212529;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        min-height: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    
+    .card-body {
+        background: linear-gradient(to bottom, #ffffff, #fafbfc);
+    }
+    
+    .product-description {
+        min-height: 50px;
+        color: #6c757d;
+    }
+    
+    .show-more-link {
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .show-more-link:hover {
+        color: #0284c7 !important;
+        transform: translateX(2px);
+    }
+    
+    .show-more-link i {
+        transition: transform 0.3s ease;
+    }
+    
+    .show-more-link.expanded i {
+        transform: rotate(180deg);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        border: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        padding: 10px 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(14, 165, 233, 0.4);
+    }
+    
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+    
+    .form-control:focus {
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.25);
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #0ea5e9;
+    }
+    
+    .text-primary {
+        color: #0ea5e9 !important;
+        font-weight: 600;
+        font-size: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    @@media (max-width: 768px) {
+        .product-image-wrapper {
+            height: 240px;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-6px);
+        }
+    }
+</style>
+
+<script>
+    // Refresh cart count after adding to cart
+    document.querySelectorAll('.add-to-cart-form').forEach(form => {
+        form.addEventListener('submit', function() {
+            setTimeout(function() {
+                if (typeof updateCartCount === 'function') {
+                    updateCartCount();
+                }
+            }, 500);
+        });
+    });
+    
+    // Clear admin session when going back to admin
+    document.getElementById('backToAdminBtn')?.addEventListener('click', function() {
+        fetch('@Url.Action("ClearAdminSession", "Shopping")', {
+            method: 'POST'
+        });
+    });
+    
+    // Show more/less functionality for product descriptions
+    document.querySelectorAll('.show-more-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const productId = this.getAttribute('data-product-id');
+            const shortDesc = document.getElementById('desc-short-' + productId);
+            const fullDesc = document.getElementById('desc-full-' + productId);
+            const showMoreText = this.querySelector('.show-more-text');
+            const icon = this.querySelector('i');
+            
+            // Only toggle the specific product's description
+            if (fullDesc && (fullDesc.style.display === 'none' || fullDesc.classList.contains('d-none'))) {
+                // Show full description for this product only
+                if (shortDesc) shortDesc.style.display = 'none';
+                if (fullDesc) {
+                    fullDesc.style.display = 'block';
+                    fullDesc.classList.remove('d-none');
+                }
+                if (icon) {
+                    icon.classList.remove('bi-chevron-down');
+                    icon.classList.add('bi-chevron-up');
+                }
+                if (showMoreText) showMoreText.textContent = 'Show less';
+                this.classList.add('expanded');
+            } else {
+                // Show short description for this product only
+                if (shortDesc) shortDesc.style.display = 'block';
+                if (fullDesc) {
+                    fullDesc.style.display = 'none';
+                    fullDesc.classList.add('d-none');
+                }
+                if (icon) {
+                    icon.classList.remove('bi-chevron-up');
+                    icon.classList.add('bi-chevron-down');
+                }
+                if (showMoreText) showMoreText.textContent = 'Show more';
+                this.classList.remove('expanded');
+            }
+        });
+    });
+</script>
+

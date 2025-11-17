@@ -1,0 +1,215 @@
+@model List<finalproject.Models.Order>
+@{
+}
+<div class="d-flex align-items-center justify-content-between mb-4">
+	<div>
+		<h1 class="h3 mb-1 fw-bold">Orders Dashboard</h1>
+		<p class="text-muted mb-0">Monitor customer orders, review details, and track fulfilment status.</p>
+	</div>
+	<div>
+		<a class="btn btn-outline-secondary" asp-controller="Product" asp-action="Index">
+			<i class="bi bi-box-seam me-1"></i> Back to Products
+		</a>
+	</div>
+</div>
+
+@if (TempData["AlertSuccess"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["AlertSuccess"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+@if (TempData["AlertError"] != null)
+{
+	<div class="alert alert-danger alert-dismissible fade show" role="alert">
+		@TempData["AlertError"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
+@if (Model == null || !Model.Any())
+{
+	<div class="card border-0 shadow-sm">
+		<div class="card-body text-center py-5">
+			<div class="display-4 text-muted mb-3">
+				<i class="bi bi-inboxes"></i>
+			</div>
+			<h3 class="h5 fw-semibold">No orders yet</h3>
+			<p class="text-muted mb-0">Order activity will appear here as soon as customers complete checkout.</p>
+		</div>
+	</div>
+}
+else
+{
+	var totalRevenue = Model.Sum(o => o.TotalAmount);
+	var averageOrderValue = Model.Average(o => o.TotalAmount);
+	var latestOrder = Model.OrderByDescending(o => o.CreatedAt).First();
+	<div class="row g-3 mb-4">
+		<div class="col-md-4">
+			<div class="card border-0 shadow-sm h-100">
+				<div class="card-body">
+					<div class="text-muted text-uppercase small">Total Orders</div>
+					<div class="display-6 fw-semibold">@Model.Count</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="card border-0 shadow-sm h-100">
+				<div class="card-body">
+					<div class="text-muted text-uppercase small">Revenue</div>
+					<div class="display-6 fw-semibold">$@totalRevenue.ToString("F2")</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<div class="card border-0 shadow-sm h-100">
+				<div class="card-body">
+					<div class="text-muted text-uppercase small">Latest Order</div>
+					<div class="fw-semibold">#@latestOrder.Id &middot; @latestOrder.CustomerName</div>
+					<div class="small text-muted">@latestOrder.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="card border-0 shadow-sm">
+		<div class="card-body p-0">
+			<div class="table-responsive">
+				<table class="table table-hover align-middle mb-0">
+					<thead class="table-light text-uppercase small text-muted">
+						<tr>
+							<th scope="col">Order</th>
+							<th scope="col">Customer</th>
+							<th scope="col">Contact</th>
+							<th scope="col">Shipping Address</th>
+							<th scope="col">Placed</th>
+							<th scope="col" class="text-end">Total</th>
+							<th scope="col" class="text-end">Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+					@foreach (var order in Model.OrderByDescending(o => o.CreatedAt))
+					{
+						<tr class="table-group-divider">
+							<td>
+								<div class="fw-semibold">Order #@order.Id</div>
+								<div class="text-muted small">
+									@order.OrderItems.Count item@(order.OrderItems.Count == 1 ? "" : "s")
+								</div>
+							</td>
+							<td>
+								<div class="fw-semibold">@order.CustomerName</div>
+								<div class="text-muted small">@order.Email</div>
+							</td>
+							<td>
+								<div class="badge bg-light text-muted">
+									<i class="bi bi-telephone-outbound me-1"></i>@order.Phone
+								</div>
+							</td>
+							<td style="max-width: 320px">
+								<div class="text-muted small">@order.Address</div>
+							</td>
+							<td>
+								<span class="badge bg-secondary-subtle text-secondary-emphasis">
+									@order.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+								</span>
+							</td>
+							<td class="text-end">
+								<span class="fw-semibold">$@order.TotalAmount.ToString("F2")</span>
+							</td>
+							<td class="text-end">
+								<button type="button"
+										class="btn btn-warning btn-sm"
+										data-bs-toggle="modal"
+										data-bs-target="#delayNoteModal"
+										data-order-id="@order.Id"
+										data-customer="@order.CustomerName">
+									<i class="bi bi-envelope-exclamation me-1"></i> Send Delay Email
+								</button>
+							</td>
+						</tr>
+						<tr class="bg-body-tertiary">
+							<td colspan="6" class="p-0">
+								<div class="table-responsive">
+									<table class="table table-sm table-borderless mb-0">
+										<thead class="text-muted small">
+											<tr>
+												<th style="width: 45%">Product</th>
+												<th style="width: 15%">Quantity</th>
+												<th style="width: 20%" class="text-end">Price</th>
+												<th style="width: 20%" class="text-end">Subtotal</th>
+											</tr>
+										</thead>
+										<tbody>
+										@foreach (var item in order.OrderItems)
+										{
+											<tr>
+												<td class="fw-semibold">@item.Product?.Name</td>
+												<td>@item.Quantity</td>
+												<td class="text-end">$@item.Price.ToString("F2")</td>
+												<td class="text-end">$@((item.Price * item.Quantity).ToString("F2"))</td>
+											</tr>
+										}
+										</tbody>
+									</table>
+								</div>
+							</td>
+						</tr>
+					}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+}
+
+<!-- Delay Note Modal -->
+<div class="modal fade" id="delayNoteModal" tabindex="-1" aria-labelledby="delayNoteModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="delayNoteModalLabel"><i class="bi bi-envelope-exclamation me-2"></i>Send Delay Update</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<form asp-controller="Product" asp-action="SendDelayEmail" method="post">
+				@Html.AntiForgeryToken()
+				<div class="modal-body">
+					<input type="hidden" name="id" id="delayOrderId" value="" />
+					<div class="mb-3">
+						<label for="delayNote" class="form-label">Custom message</label>
+						<textarea class="form-control" id="delayNote" name="note" rows="4" placeholder="Write a short message to the customer...">We’re sorry, your order is delayed. We will update you again soon.</textarea>
+						<div class="form-text">This note will be included in the email.</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+					<button type="submit" class="btn btn-warning">
+						<i class="bi bi-send me-1"></i> Send Email
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var delayModal = document.getElementById('delayNoteModal');
+		delayModal.addEventListener('show.bs.modal', function (event) {
+			var button = event.relatedTarget;
+			var orderId = button.getAttribute('data-order-id');
+			var customer = button.getAttribute('data-customer');
+
+			var idInput = document.getElementById('delayOrderId');
+			idInput.value = orderId;
+
+			var label = document.getElementById('delayNoteModalLabel');
+			if (customer) {
+				label.innerHTML = '<i class="bi bi-envelope-exclamation me-2"></i>Send Delay Update for Order #' + orderId + ' (' + customer + ')';
+			} else {
+				label.innerHTML = '<i class="bi bi-envelope-exclamation me-2"></i>Send Delay Update for Order #' + orderId;
+			}
+		});
+	});
+</script>

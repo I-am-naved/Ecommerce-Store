@@ -1,0 +1,412 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-cart-check text-primary me-2" style="font-size: 2rem;"></i>
+        <h1 class="mb-0 fw-bold">Checkout</h1>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-truck me-2 text-primary"></i>Shipping Information
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-controller="Shopping" asp-action="Checkout" method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="CustomerName" class="form-label"></label>
+                            <input asp-for="CustomerName" class="form-control" />
+                            <span asp-validation-for="CustomerName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" type="email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label"></label>
+                            <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+
+                        <hr class="my-5">
+                        
+                        <!-- Payment Method Section -->
+                        <div class="payment-section">
+                            <div class="d-flex align-items-center mb-4">
+                                <i class="bi bi-credit-card-2-front text-primary me-2" style="font-size: 1.5rem;"></i>
+                                <h5 class="mb-0 fw-bold">Payment Method</h5>
+                            </div>
+
+                            <!-- Payment Method Selection -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label class="payment-method-card" id="paymentCard">
+                                        <input type="radio" asp-for="PaymentMethod" value="Credit Card" class="d-none payment-radio" id="paymentCreditCard" checked />
+                                        <div class="card h-100 border-2 payment-option">
+                                            <div class="card-body text-center p-3">
+                                                <i class="bi bi-credit-card text-primary" style="font-size: 2rem;"></i>
+                                                <p class="mb-0 mt-2 fw-semibold">Credit Card</p>
+                                                <small class="text-muted">Visa, Mastercard</small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="payment-method-card" id="paymentDebit">
+                                        <input type="radio" asp-for="PaymentMethod" value="Debit Card" class="d-none payment-radio" id="paymentDebitCard" />
+                                        <div class="card h-100 border-2 payment-option">
+                                            <div class="card-body text-center p-3">
+                                                <i class="bi bi-bank text-success" style="font-size: 2rem;"></i>
+                                                <p class="mb-0 mt-2 fw-semibold">Debit Card</p>
+                                                <small class="text-muted">Bank card</small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="payment-method-card" id="paymentPayPal">
+                                        <input type="radio" asp-for="PaymentMethod" value="PayPal" class="d-none payment-radio" id="paymentPayPalOption" />
+                                        <div class="card h-100 border-2 payment-option">
+                                            <div class="card-body text-center p-3">
+                                                <i class="bi bi-paypal text-info" style="font-size: 2rem;"></i>
+                                                <p class="mb-0 mt-2 fw-semibold">PayPal</p>
+                                                <small class="text-muted">Secure payment</small>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+
+                            <!-- Card Details Section -->
+                            <div id="cardFields" class="card-details-container">
+                                <div class="card border-0 bg-light p-4 mb-3">
+                                    <div class="mb-4">
+                                        <label asp-for="CardNumber" class="form-label fw-semibold">
+                                            <i class="bi bi-credit-card me-2"></i>Card Number
+                                        </label>
+                                        <div class="input-group input-group-lg">
+                                            <input asp-for="CardNumber" class="form-control form-control-lg" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumberInput" />
+                                            <span class="input-group-text bg-white">
+                                                <i class="bi bi-shield-check text-success" id="cardIcon"></i>
+                                            </span>
+                                        </div>
+                                        <span asp-validation-for="CardNumber" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label asp-for="CardHolderName" class="form-label fw-semibold">
+                                            <i class="bi bi-person me-2"></i>Card Holder Name
+                                        </label>
+                                        <input asp-for="CardHolderName" class="form-control form-control-lg" placeholder="John Doe" />
+                                        <span asp-validation-for="CardHolderName" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label asp-for="CardExpiry" class="form-label fw-semibold">
+                                                <i class="bi bi-calendar me-2"></i>Expiry Date
+                                            </label>
+                                            <input asp-for="CardExpiry" class="form-control form-control-lg" placeholder="MM/YY" maxlength="5" id="cardExpiryInput" />
+                                            <span asp-validation-for="CardExpiry" class="text-danger"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label asp-for="CardCVV" class="form-label fw-semibold">
+                                                <i class="bi bi-lock me-2"></i>CVV
+                                            </label>
+                                            <div class="input-group input-group-lg">
+                                                <input asp-for="CardCVV" class="form-control form-control-lg" placeholder="123" maxlength="4" type="password" id="cardCVVInput" />
+                                                <button class="btn btn-outline-secondary" type="button" id="toggleCVV">
+                                                    <i class="bi bi-eye" id="eyeIcon"></i>
+                                                </button>
+                                            </div>
+                                            <span asp-validation-for="CardCVV" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PayPal Info -->
+                            <div id="paypalInfo" class="card border-info bg-info bg-opacity-10 p-4 mb-3" style="display: none;">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-info-circle text-info me-2" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <p class="mb-0 fw-semibold">PayPal Payment</p>
+                                        <small class="text-muted">You will be redirected to PayPal to complete your payment securely.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Security Badge -->
+                            <div class="alert alert-success border-0 shadow-sm d-flex align-items-center mb-4">
+                                <i class="bi bi-shield-check text-success me-3" style="font-size: 2rem;"></i>
+                                <div>
+                                    <strong>Secure Payment</strong>
+                                    <p class="mb-0 small">Your payment information is encrypted and secure. We never store your full card details.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-4">
+                            <a asp-controller="Shopping" asp-action="Cart" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-arrow-left me-2"></i>Back to Cart
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                                <i class="bi bi-lock-fill me-2"></i>Confirm Payment & Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-receipt me-2"></i>Order Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>
+                                <small>@item.ProductName x @item.Quantity</small>
+                            </div>
+                            <small>$@item.Subtotal.ToString("F2")</small>
+                        </div>
+                    }
+                    <hr>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Subtotal</span>
+                        <span>$@Model.Subtotal.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>GST (5%)</span>
+                        <span>$@Model.GstAmount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Delivery</span>
+                        <span>$@Model.DeliveryCharge.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>Total</strong>
+                        <strong>$@Model.TotalAmount.ToString("F2")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-method-card {
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .payment-option {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .payment-option:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .payment-radio:checked + .payment-option {
+        border-color: #0d6efd !important;
+        background-color: #e7f1ff;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    .card-details-container {
+        animation: fadeIn 0.3s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .payment-section {
+        background: linear-gradient(to bottom, #f8f9fa, #ffffff);
+        padding: 2rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+    }
+
+    #cardNumberInput:focus,
+    #cardExpiryInput:focus,
+    #cardCVVInput:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    .form-control-lg {
+        border-radius: 8px;
+    }
+
+    .input-group-text {
+        border-radius: 0 8px 8px 0;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentRadios = document.querySelectorAll('.payment-radio');
+            const cardFields = document.getElementById('cardFields');
+            const paypalInfo = document.getElementById('paypalInfo');
+            const cardHolderNameInput = document.querySelector('input[name="CardHolderName"]');
+            const cardNumberInput = document.getElementById('cardNumberInput');
+            const cardExpiryInput = document.getElementById('cardExpiryInput');
+            const cardCVVInput = document.getElementById('cardCVVInput');
+            const toggleCVVBtn = document.getElementById('toggleCVV');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            // Handle payment method selection
+            function handlePaymentMethodChange() {
+                const selectedMethod = document.querySelector('.payment-radio:checked')?.value;
+                
+                // Update visual selection
+                document.querySelectorAll('.payment-option').forEach(option => {
+                    option.classList.remove('border-primary', 'bg-primary', 'bg-opacity-10');
+                });
+
+                if (selectedMethod === 'PayPal') {
+                    cardFields.style.display = 'none';
+                    paypalInfo.style.display = 'block';
+                    // Clear validation requirements for PayPal
+                    if (cardHolderNameInput) cardHolderNameInput.removeAttribute('required');
+                    if (cardNumberInput) cardNumberInput.removeAttribute('required');
+                    if (cardExpiryInput) cardExpiryInput.removeAttribute('required');
+                    if (cardCVVInput) cardCVVInput.removeAttribute('required');
+                } else {
+                    cardFields.style.display = 'block';
+                    paypalInfo.style.display = 'none';
+                    // Restore validation requirements
+                    if (cardHolderNameInput) cardHolderNameInput.setAttribute('required', 'required');
+                    if (cardNumberInput) cardNumberInput.setAttribute('required', 'required');
+                    if (cardExpiryInput) cardExpiryInput.setAttribute('required', 'required');
+                    if (cardCVVInput) cardCVVInput.setAttribute('required', 'required');
+                }
+            }
+
+            // Add click handlers to payment method cards
+            paymentRadios.forEach(radio => {
+                radio.addEventListener('change', handlePaymentMethodChange);
+                
+                // Also handle card clicks
+                const card = radio.closest('.payment-method-card');
+                if (card) {
+                    card.addEventListener('click', function(e) {
+                        if (e.target.type !== 'radio') {
+                            radio.checked = true;
+                            handlePaymentMethodChange();
+                        }
+                    });
+                }
+            });
+
+            // Initial setup
+            handlePaymentMethodChange();
+
+            // Format card number with spaces
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 16) {
+                        value = value.substring(0, 16);
+                    }
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    if (e.target.value !== formattedValue) {
+                        e.target.value = formattedValue;
+                    }
+                    
+                    // Update card icon based on first digit
+                    updateCardIcon(value);
+                });
+            }
+
+            // Update card icon based on card number
+            function updateCardIcon(cardNumber) {
+                const cardIcon = document.getElementById('cardIcon');
+                if (cardNumber.length === 0) {
+                    cardIcon.className = 'bi bi-shield-check text-success';
+                } else if (cardNumber.startsWith('4')) {
+                    cardIcon.className = 'bi bi-credit-card text-primary';
+                } else if (cardNumber.startsWith('5')) {
+                    cardIcon.className = 'bi bi-credit-card text-warning';
+                } else {
+                    cardIcon.className = 'bi bi-credit-card text-info';
+                }
+            }
+
+            // Format expiry date
+            if (cardExpiryInput) {
+                cardExpiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 4) {
+                        value = value.substring(0, 4);
+                    }
+                    if (value.length >= 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                    if (e.target.value !== value) {
+                        e.target.value = value;
+                    }
+                });
+            }
+
+            // Limit CVV to 3-4 digits
+            if (cardCVVInput) {
+                cardCVVInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 4) {
+                        value = value.substring(0, 4);
+                    }
+                    if (e.target.value !== value) {
+                        e.target.value = value;
+                    }
+                });
+            }
+
+            // Toggle CVV visibility
+            if (toggleCVVBtn && cardCVVInput) {
+                toggleCVVBtn.addEventListener('click', function() {
+                    const type = cardCVVInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    cardCVVInput.setAttribute('type', type);
+                    eyeIcon.className = type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+                });
+            }
+        });
+    </script>
+}
+
