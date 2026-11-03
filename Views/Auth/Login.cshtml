@@ -22,6 +22,7 @@
                     }
 
                     <form asp-controller="Auth" asp-action="Login" method="post">
+                        <input asp-for="RecaptchaToken" type="hidden" />
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
                         <div class="mb-3">
@@ -47,6 +48,7 @@
                     </form>
 
                     <div class="text-center">
+                        <p><a asp-controller="Auth" asp-action="PasswordReset">Forgot your password?</a></p>
                         <p class="mb-0">Don't have an account? <a asp-controller="Auth" asp-action="Register" class="text-primary">Register here</a></p>
                     </div>
                 </div>
@@ -57,5 +59,6 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{await Html.RenderPartialAsync("_RecaptchaScripts");}
 }
 

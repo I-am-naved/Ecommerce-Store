@@ -7,6 +7,9 @@ namespace finalproject.Models
     {
         public int Id { get; set; }
 
+        [MaxLength(128)]
+        public string? FirebaseUid { get; set; }
+
         [Required, MaxLength(100)]
         [Display(Name = "Full Name")]
         public string FullName { get; set; } = "";

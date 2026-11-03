@@ -1,0 +1,28 @@
+@inject IConfiguration Configuration
+@{ var siteKey = Configuration["Firebase:RecaptchaSiteKey"]; var requireCaptcha = Configuration.GetValue<bool>("Firebase:RequireCaptcha"); }
+@if (requireCaptcha && !string.IsNullOrWhiteSpace(siteKey))
+{
+    <script src="https://www.google.com/recaptcha/api.js?render=@siteKey"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (form.dataset.captchaReady === 'true') return;
+                    event.preventDefault();
+                    var button = form.querySelector('button[type="submit"]');
+                    if (button) button.disabled = true;
+                    grecaptcha.ready(function () {
+                        grecaptcha.execute('@siteKey', { action: 'auth' }).then(function (token) {
+                            form.querySelectorAll('input[name="RecaptchaToken"]').forEach(function (input) { input.value = token; });
+                            form.dataset.captchaReady = 'true';
+                            form.submit();
+                        }).catch(function () {
+                            if (button) button.disabled = false;
+                            alert('CAPTCHA could not be loaded. Check the reCAPTCHA site key and localhost domain settings.');
+                        });
+                    });
+                });
+            });
+        });
+    </script>
+}

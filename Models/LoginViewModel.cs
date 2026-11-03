@@ -15,6 +15,8 @@ namespace finalproject.Models
 
         [Display(Name = "Remember me")]
         public bool RememberMe { get; set; }
+
+        public string? RecaptchaToken { get; set; }
     }
 }
 

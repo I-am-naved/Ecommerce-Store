@@ -177,6 +177,10 @@ namespace finalproject.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("FirebaseUid")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)

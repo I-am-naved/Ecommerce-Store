@@ -12,13 +12,38 @@
  */
 
 using finalproject.Services;
+using Google.Apis.Auth.OAuth2;
+using Google.Cloud.Firestore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
+var firebaseSettings = builder.Configuration.GetSection("Firebase").Get<FirebaseSettings>() ?? new FirebaseSettings();
+
+FirestoreDb? firestore = null;
+var serviceAccountPath = firebaseSettings.ServiceAccountPath;
+if (!string.IsNullOrWhiteSpace(serviceAccountPath))
+{
+    var resolvedPath = Path.IsPathRooted(serviceAccountPath)
+        ? serviceAccountPath
+        : Path.Combine(builder.Environment.ContentRootPath, serviceAccountPath);
+    if (File.Exists(resolvedPath) && !string.IsNullOrWhiteSpace(firebaseSettings.ProjectId))
+    {
+        firestore = new FirestoreDbBuilder
+        {
+            ProjectId = firebaseSettings.ProjectId,
+            Credential = GoogleCredential.FromFile(resolvedPath)
+        }.Build();
+    }
+}
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton(firebaseSettings);
+builder.Services.AddSingleton(firestore!);
+builder.Services.AddHttpClient<IFirebaseAuthenticationService, FirebaseAuthenticationService>();
+builder.Services.AddHttpClient<RecaptchaService>();
+builder.Services.AddSingleton<AuthAbuseProtection>();
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
